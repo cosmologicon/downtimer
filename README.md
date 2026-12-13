@@ -16,6 +16,12 @@
        downtimer.run(0.01)  # Work on the task for 0.01 seconds per frame
        ...
 
+## To install
+
+Download `downtimer.py` and put it in your source directory. To install from command line:
+
+    curl https://raw.githubusercontent.com/cosmologicon/downtimer/master/downtimer.py > my-source-directory/downtimer.py
+
 ## When to use
 
 You're writing a Python game and you've got some operation that takes a few seconds, and it needs to be done soon but not immediately.
@@ -23,8 +29,10 @@ Say it's a dungeon crawler and you want to load the next room. If you can get th
 can avoid a loading screen.
 
 At the same time your game is running at a high enough frame rate that you've got a little extra time each frame, maybe a few
-milliseconds, that you could be using to work on the task. `downtimer` lets you split up a task so that you can do a little bit of it
-each frame.
+milliseconds, that you could be using to work on the task. You think threading could do it but you don't want to bother with the
+overhead or worry about your code being thread safe.
+
+`downtimer` lets you split up a task so that you can do a little bit of it each frame, with minimal overhead.
 
 ## Basic usage
 
@@ -36,8 +44,9 @@ either it's exhausted, or the given amount of time has elapsed. If the time elap
 queue and will be resumed the next time `downtimer.run` is called.
 
 To define a task, create a function that performs whatever operations you need done, and sprinkle a few `yield` statements throughout.
-As a general rule try to add around one `yield` statement per millisecond of work. In the quick usage example above, the task is a
-function that loads a list of images, with a `yield` statement after each image is loaded.
+In the quick usage example above, the task is a function that loads a list of images, with a `yield` statement after each image is
+loaded. `downtimer.run` stops when it reaches the first `yield` statement *after* the `dt` seconds have elapsed, assuming the queue
+isn't exhausted first. As a general rule try to add around one `yield` statement per millisecond of work.
 
 If you call `downtimer.run` with no args, it will block and run until all tasks on the queue are exhausted.
 
@@ -68,4 +77,9 @@ that takes a task name and outputs a priority (a lower value is higher priority)
         return 0 if taskname in high_priority_tasks else 2 if taskname in low_priority_tasks else 1
     downtimer.sort(key = priority)
 
+## License and AI disclosure
 
+By Christopher Night, 2026. Creative Commons Zero 1.0 Universal  
+https://creativecommons.org/publicdomain/zero/1.0/
+
+No generative AI was used in the creation of this repository.
